@@ -153,7 +153,7 @@ function enterSelectedCityBuilding(){
  else $('cityBuildingServices').textContent='Este establecimiento todavía no ofrece servicios.';
  $('cityBuilding').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function closeCityBuilding(){$('cityView').classList.remove('market-interior');$('cityBuilding').hidden=true;$('citySelection').hidden=false;$('cityBuildingServices').innerHTML='';}
+function closeCityBuilding(){$('cityBuildingServices').classList.remove('market-panoramic');$('cityView').classList.remove('market-interior');$('cityBuilding').hidden=true;$('citySelection').hidden=false;$('cityBuildingServices').innerHTML='';}
 function citySavedProfile(){const saved=readSlot(mapSlot);return saved?.profile||null;}
 function copperBalance(value){
  const n=Number(value);
@@ -168,35 +168,46 @@ function formatKingdomCoins(value){
 }
 function openMarketInterior(){
  if(selectedCityLocation!=='mercado'||$('cityBuilding').hidden||$('cityView').hidden)return;
- $('cityView').classList.add('market-interior');$('cityBuildingServices').innerHTML='';renderCityShop();window.scrollTo(0,0);
+ $('cityView').classList.add('market-interior');$('cityBuildingServices').classList.remove('market-panoramic');$('cityBuildingServices').innerHTML='';renderCityShop();showMarketPanel('catalog');window.scrollTo(0,0);
 }
 function showMarketPanel(name){
- const catalog=$('marketCatalog'),inventory=$('cityMarketInventoryPanel');if(!catalog||!inventory)return;
- const target=name==='catalog'?catalog:name==='inventory'?inventory:null;
- const show=target&&target.hidden;
- catalog.hidden=!(show&&name==='catalog');inventory.hidden=!(show&&name==='inventory');
+ const catalog=$('marketCatalog'),inventory=$('cityMarketInventoryPanel'),services=$('cityBuildingServices');
+ if(!catalog||!inventory||!['catalog','inventory'].includes(name))return;
+ services.dataset.marketPanel=name;services.classList.remove('market-panoramic');
+ $('marketRestore').hidden=true;$('marketNavigation').hidden=false;$('cityShopMessage').hidden=false;
+ catalog.hidden=name!=='catalog';inventory.hidden=name!=='inventory';
  $('marketCatalogToggle').setAttribute('aria-expanded',String(!catalog.hidden));
  $('marketInventoryToggle').setAttribute('aria-expanded',String(!inventory.hidden));
- if(show)target.scrollIntoView({block:'nearest'});
 }
-function closeMarketPanel(name){showMarketPanel(name);$(name==='catalog'?'marketCatalogToggle':'marketInventoryToggle').focus();}
+function showMarketPanorama(){
+ const services=$('cityBuildingServices'),catalog=$('marketCatalog'),inventory=$('cityMarketInventoryPanel');
+ if(!catalog||!inventory)return;
+ services.classList.add('market-panoramic');
+ catalog.hidden=true;inventory.hidden=true;$('marketNavigation').hidden=true;$('cityShopMessage').hidden=true;
+ $('marketCatalogToggle').setAttribute('aria-expanded','false');$('marketInventoryToggle').setAttribute('aria-expanded','false');
+ $('marketRestore').hidden=false;window.scrollTo(0,0);$('marketRestore').focus({preventScroll:true});
+}
+function restoreMarketView(){
+ const panel=$('cityBuildingServices').dataset.marketPanel==='inventory'?'inventory':'catalog';
+ showMarketPanel(panel);window.scrollTo(0,0);$(panel==='catalog'?'marketCatalogToggle':'marketInventoryToggle').focus({preventScroll:true});
+}
 function renderCityShop(message=''){
  const p=citySavedProfile();
  if(!p){$('cityBuildingServices').textContent='No se encontró una partida para operar el Mercado.';return;}
  if(!$('marketCatalog')){
- $('cityBuildingServices').innerHTML=`<div class="market-scene">
- <nav class="market-nav" aria-label="Servicios del Mercado">
+ $('cityBuildingServices').innerHTML=`<button id="marketRestore" type="button" hidden onclick="restoreMarketView()">← Restaurar interfaz</button><div class="market-scene">
+ <nav id="marketNavigation" class="market-nav" aria-label="Servicios del Mercado">
  <button id="marketInventoryToggle" type="button" aria-controls="cityMarketInventoryPanel" aria-expanded="false" onclick="showMarketPanel('inventory')">Inventario</button>
  <button id="marketCatalogToggle" type="button" aria-controls="marketCatalog" aria-expanded="false" onclick="showMarketPanel('catalog')">Catálogo de tienda</button>
- <button type="button" disabled>Vender · Próximamente</button></nav>
+ <button type="button" disabled>Vender · Próximamente</button><button id="marketPanorama" type="button" onclick="showMarketPanorama()">Ver establecimiento</button></nav>
  <img id="marketInteriorImage" src="../b15-013-caza-real/mercado-varkhul-interior.webp" alt="Interior del Mercado de Varkhul con la comerciante alquimista y el puerto"></div>
  <section id="marketCatalog" class="market-panel" aria-labelledby="marketCatalogTitle" hidden>
- <div class="market-panel-head"><h3 id="marketCatalogTitle">Catálogo de tienda</h3><button type="button" onclick="closeMarketPanel('catalog')">Cerrar</button></div>
+ <div class="market-panel-head"><h3 id="marketCatalogTitle">Catálogo de tienda</h3></div>
  <p>Saldo: <strong id="marketCatalogBalance"></strong></p>
  <div class="market-row"><span class="potion-art medium" aria-hidden="true"></span><div class="market-item"><strong>Poción mediana</strong><small>2 platas (20 cobres)</small></div><button id="marketBuyMedium" type="button" onclick="buyCityPotion('medium')">Comprar</button></div>
  <div class="market-row"><span class="potion-art large" aria-hidden="true"></span><div class="market-item"><strong>Poción grande</strong><small>3 platas y 5 cobres (35 cobres)</small></div><button id="marketBuyLarge" type="button" onclick="buyCityPotion('large')">Comprar</button></div></section>
  <section id="cityMarketInventoryPanel" class="market-panel" aria-labelledby="marketInventoryTitle" hidden>
- <div class="market-panel-head"><h3 id="marketInventoryTitle">Inventario: tus objetos</h3><button type="button" onclick="closeMarketPanel('inventory')">Cerrar</button></div>
+ <div class="market-panel-head"><h3 id="marketInventoryTitle">Inventario: tus objetos</h3></div>
  <p>Saldo: <strong id="marketInventoryBalance"></strong></p>
  <div class="market-row"><span class="potion-art medium" aria-hidden="true"></span><div class="market-item"><strong>Poción mediana</strong></div><strong id="marketStockMedium"></strong></div>
  <div class="market-row"><span class="potion-art large" aria-hidden="true"></span><div class="market-item"><strong>Poción grande</strong></div><strong id="marketStockLarge"></strong></div></section><p id="cityShopMessage" role="status"></p>`;
