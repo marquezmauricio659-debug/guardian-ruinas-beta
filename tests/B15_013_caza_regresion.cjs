@@ -153,7 +153,7 @@ const openPractice = async () => {
     assert(data.src.endsWith('/b15-013-caza-real/mercado-varkhul-interior.webp')&&data.w>1000&&data.h>600);
     const duplicates=await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return [...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))];});
     assert.deepEqual(duplicates,[],'Identificadores DOM duplicados');
-    assert(!(await page.locator('#marketCatalog').isVisible()));
+    assert(await page.locator('#marketCatalog').isVisible());
     assert(!(await page.locator('#cityMarketInventoryPanel').isVisible()));
     assert(!(await page.locator('.city-scene').isVisible()));
     await page.screenshot({path:path.join(dir,'mercado-interior.png'),fullPage:true});
@@ -170,7 +170,20 @@ const openPractice = async () => {
     assert.match(await page.locator('#cityMarketInventoryPanel').innerText(),/Inventario:/);
     assert.match(await page.locator('#cityMarketInventoryPanel').innerText(),/Saldo:/);
     await page.screenshot({path:path.join(dir,'mercado-inventario.png'),fullPage:true});
-    await page.locator('#cityMarketInventoryPanel .market-panel-head button').click();
+    await page.locator('#marketPanorama').click();
+    assert(!(await page.locator('#cityMarketInventoryPanel').isVisible()));
+    assert(!(await page.locator('#marketCatalog').isVisible()));
+    assert(!(await page.locator('#marketNavigation').isVisible()));
+    assert(await page.locator('#marketInteriorImage').isVisible());
+    assert(await page.locator('#marketRestore').isVisible());
+    await page.screenshot({path:path.join(dir,'mercado-panorama.png'),fullPage:true});
+    await page.locator('#marketRestore').click();
+    assert(await page.locator('#cityMarketInventoryPanel').isVisible());
+    assert(!(await page.locator('#marketCatalog').isVisible()));
+    await page.locator('#marketCatalogToggle').click();
+    await page.locator('#marketPanorama').click();
+    await page.locator('#marketRestore').click();
+    assert(await page.locator('#marketCatalog').isVisible());
     assert(!(await page.locator('#cityMarketInventoryPanel').isVisible()));
     await page.locator('#cityBuilding > button').click();
     assert(await page.locator('.city-scene').isVisible());
@@ -203,7 +216,7 @@ const openPractice = async () => {
     assert.equal(persisted.coins,0);assert.equal(persisted.potionStock.medium,3);assert.equal(persisted.potionStock.large,2);
     await openPractice();await page.evaluate(()=>enterMapCity());
     await page.locator('#cityAccessList button',{hasText:'Mercado'}).click();await page.locator('#marketEnter').click();
-    assert(!(await page.locator('#marketCatalog').isVisible()));assert(!(await page.locator('#cityMarketInventoryPanel').isVisible()));
+    assert(await page.locator('#marketCatalog').isVisible());assert(!(await page.locator('#cityMarketInventoryPanel').isVisible()));
     await page.locator('#cityBuilding > button').click();await page.evaluate(()=>backToCityMap());
   });
   await check('Caza inicia con 3 enemigos y permite ataque', async () => {
