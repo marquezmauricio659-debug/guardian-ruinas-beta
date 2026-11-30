@@ -158,6 +158,7 @@ const openPractice = async () => {
     assert(!(await page.locator('.city-scene').isVisible()));
     const artRect=()=>image.evaluate(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};});
     const originalArt=await artRect();
+    assert.equal(await image.evaluate(e=>getComputedStyle(e).objectFit),device==='desktop'?'cover':'contain','Ajuste de fondo por dispositivo');
     const assertOverlay=async selector=>{
       const panel=page.locator(selector);
       const r=await panel.boundingBox();
