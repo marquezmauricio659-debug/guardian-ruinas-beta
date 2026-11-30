@@ -255,6 +255,12 @@ body.skills-open{overflow:hidden}
 .market-row .market-item strong,.market-row .market-item small{display:block;color:#fff0c8}
 .market-row .market-item small{font:14px/1.5 Arial;color:#e6d3a6}
 #cityShopMessage{min-height:1.5em;color:#fff0c8}
+/* Mantener toda la ilustracion visible en el primer vistazo de escritorio. */
+@media(min-width:651px) and (min-height:460px){
+ .market-scene{width:fit-content;max-width:100%;margin-inline:auto}
+ .market-scene img{width:auto;max-width:100%;max-height:calc(100svh - 145px);height:auto;object-fit:contain;margin-inline:auto}
+}
+
 @media(max-width:650px){
  #cityView.market-interior #cityBuilding{padding:8px}
  .market-nav{position:static;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:#132630}
