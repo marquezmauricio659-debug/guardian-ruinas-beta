@@ -149,11 +149,11 @@ function enterSelectedCityBuilding(){
  const loc=CITY_LOCATIONS.find(x=>x.id===selectedCityLocation);if(!loc)return;
  $('cityBuildingTitle').textContent=loc.name;$('cityBuildingDescription').textContent=loc.description;
  $('cityBuilding').hidden=false;$('citySelection').hidden=true;$('cityBuildingServices').innerHTML='';
- if(loc.id==='mercado')renderCityShop();
+ if(loc.id==='mercado')$('cityBuildingServices').innerHTML='<button id="marketEnter" type="button" onclick="openMarketInterior()">Entrar</button>';
  else $('cityBuildingServices').textContent='Este establecimiento todavía no ofrece servicios.';
  $('cityBuilding').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function closeCityBuilding(){$('cityBuilding').hidden=true;$('citySelection').hidden=false;}
+function closeCityBuilding(){$('cityView').classList.remove('market-interior');$('cityBuilding').hidden=true;$('citySelection').hidden=false;$('cityBuildingServices').innerHTML='';}
 function citySavedProfile(){const saved=readSlot(mapSlot);return saved?.profile||null;}
 function copperBalance(value){
  const n=Number(value);
@@ -166,12 +166,45 @@ function formatKingdomCoins(value){
  const silver=Math.floor(balance/10); const copper=balance%10;
  return diamond+' '+(diamond===1?'diamante':'diamantes')+' · '+gold+' '+(gold===1?'oro':'oros')+' · '+silver+' '+(silver===1?'plata':'platas')+' · '+copper+' '+(copper===1?'cobre':'cobres');
 }
+function openMarketInterior(){
+ if(selectedCityLocation!=='mercado'||$('cityBuilding').hidden||$('cityView').hidden)return;
+ $('cityView').classList.add('market-interior');$('cityBuildingServices').innerHTML='';renderCityShop();window.scrollTo(0,0);
+}
+function showMarketPanel(name){
+ const catalog=$('marketCatalog'),inventory=$('marketInventory');if(!catalog||!inventory)return;
+ const target=name==='catalog'?catalog:name==='inventory'?inventory:null;
+ const show=target&&target.hidden;
+ catalog.hidden=!(show&&name==='catalog');inventory.hidden=!(show&&name==='inventory');
+ $('marketCatalogToggle').setAttribute('aria-expanded',String(!catalog.hidden));
+ $('marketInventoryToggle').setAttribute('aria-expanded',String(!inventory.hidden));
+ if(show)target.scrollIntoView({block:'nearest'});
+}
+function closeMarketPanel(name){showMarketPanel(name);$(name==='catalog'?'marketCatalogToggle':'marketInventoryToggle').focus();}
 function renderCityShop(message=''){
  const p=citySavedProfile();
  if(!p){$('cityBuildingServices').textContent='No se encontró una partida para operar el Mercado.';return;}
- const stock=p.potionStock||{medium:0,large:0};
- const balance=copperBalance(p.coins);
- $('cityBuildingServices').innerHTML='<p>Saldo: <strong>'+formatKingdomCoins(balance)+'</strong> ('+balance+' cobres equivalentes)</p><p>Inventario: '+(Number(stock.medium)||0)+' medianas · '+(Number(stock.large)||0)+' grandes</p><button type="button" onclick="buyCityPotion(\'medium\')">Comprar poción mediana · 2 platas</button> <button type="button" onclick="buyCityPotion(\'large\')">Comprar poción grande · 3 platas y 5 cobres</button><p id="cityShopMessage" role="status"></p>';
+ if(!$('marketCatalog')){
+ $('cityBuildingServices').innerHTML=`<div class="market-scene">
+ <nav class="market-nav" aria-label="Servicios del Mercado">
+ <button id="marketInventoryToggle" type="button" aria-controls="marketInventory" aria-expanded="false" onclick="showMarketPanel('inventory')">Inventario</button>
+ <button id="marketCatalogToggle" type="button" aria-controls="marketCatalog" aria-expanded="false" onclick="showMarketPanel('catalog')">Catálogo de tienda</button>
+ <button type="button" disabled>Vender · Próximamente</button></nav>
+ <img id="marketInteriorImage" src="../b15-013-caza-real/mercado-varkhul-interior.webp" alt="Interior del Mercado de Varkhul con la comerciante alquimista y el puerto"></div>
+ <section id="marketCatalog" class="market-panel" aria-labelledby="marketCatalogTitle" hidden>
+ <div class="market-panel-head"><h3 id="marketCatalogTitle">Catálogo de tienda</h3><button type="button" onclick="closeMarketPanel('catalog')">Cerrar</button></div>
+ <p>Saldo: <strong id="marketCatalogBalance"></strong></p>
+ <div class="market-row"><span class="potion-art medium" aria-hidden="true"></span><div class="market-item"><strong>Poción mediana</strong><small>2 platas (20 cobres)</small></div><button id="marketBuyMedium" type="button" onclick="buyCityPotion('medium')">Comprar</button></div>
+ <div class="market-row"><span class="potion-art large" aria-hidden="true"></span><div class="market-item"><strong>Poción grande</strong><small>3 platas y 5 cobres (35 cobres)</small></div><button id="marketBuyLarge" type="button" onclick="buyCityPotion('large')">Comprar</button></div></section>
+ <section id="marketInventory" class="market-panel" aria-labelledby="marketInventoryTitle" hidden>
+ <div class="market-panel-head"><h3 id="marketInventoryTitle">Inventario: tus objetos</h3><button type="button" onclick="closeMarketPanel('inventory')">Cerrar</button></div>
+ <p>Saldo: <strong id="marketInventoryBalance"></strong></p>
+ <div class="market-row"><span class="potion-art medium" aria-hidden="true"></span><div class="market-item"><strong>Poción mediana</strong></div><strong id="marketStockMedium"></strong></div>
+ <div class="market-row"><span class="potion-art large" aria-hidden="true"></span><div class="market-item"><strong>Poción grande</strong></div><strong id="marketStockLarge"></strong></div></section><p id="cityShopMessage" role="status"></p>`;
+ }
+ const stock=p.potionStock||{medium:0,large:0};const balance=copperBalance(p.coins);
+ const label=formatKingdomCoins(balance)+' ('+balance+' cobres equivalentes)';
+ $('marketCatalogBalance').textContent=label;$('marketInventoryBalance').textContent=label;
+ $('marketStockMedium').textContent=String(Number(stock.medium)||0);$('marketStockLarge').textContent=String(Number(stock.large)||0);
  $('cityShopMessage').textContent=message;
 }
 function buyCityPotion(type){
@@ -199,8 +232,8 @@ function buyCityPotion(type){
  }
 }
 
-function enterMapCity(){if(busy)return;const saved=readSlot(mapSlot);if(!saved)return;if(mapSlot!==4&&!levelProgressFor(saved).cityUnlocked)return;$('levelMap').hidden=true;$('cityView').hidden=false;selectedCityLocation=null;$('cityBuilding').hidden=true;$('citySelection').hidden=false;renderCityLocations();renderCityAccessList();window.scrollTo(0,0);}
-function backToCityMap(){$('cityView').hidden=true;$('levelMap').hidden=false;renderLevelMap();}
+function enterMapCity(){if(busy)return;const saved=readSlot(mapSlot);if(!saved)return;if(mapSlot!==4&&!levelProgressFor(saved).cityUnlocked)return;$('levelMap').hidden=true;$('cityView').hidden=false;$('cityView').classList.remove('market-interior');$('cityBuildingServices').innerHTML='';selectedCityLocation=null;$('cityBuilding').hidden=true;$('citySelection').hidden=false;renderCityLocations();renderCityAccessList();window.scrollTo(0,0);}
+function backToCityMap(){$('cityView').classList.remove('market-interior');$('cityView').hidden=true;$('levelMap').hidden=false;renderLevelMap();}
 function playMapLevel(){
  if(busy||selectedMapLevel===6)return;
  const saved=readSlot(mapSlot);if(!saved)return;
