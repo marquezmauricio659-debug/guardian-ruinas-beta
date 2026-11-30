@@ -195,22 +195,22 @@ function renderCityShop(message=''){
  const p=citySavedProfile();
  if(!p){$('cityBuildingServices').textContent='No se encontró una partida para operar el Mercado.';return;}
  if(!$('marketCatalog')){
- $('cityBuildingServices').innerHTML=`<button id="marketRestore" type="button" hidden onclick="restoreMarketView()">← Restaurar interfaz</button><div class="market-scene">
- <nav id="marketNavigation" class="market-nav" aria-label="Servicios del Mercado">
+ $('cityBuildingServices').innerHTML=`<div class="establishment-stage market-scene"><button id="marketRestore" class="establishment-restore" type="button" hidden onclick="restoreMarketView()">← Mostrar interfaz</button>
+ <nav id="marketNavigation" class="establishment-nav market-nav" aria-label="Servicios del Mercado">
  <button id="marketInventoryToggle" type="button" aria-controls="cityMarketInventoryPanel" aria-expanded="false" onclick="showMarketPanel('inventory')">Inventario</button>
  <button id="marketCatalogToggle" type="button" aria-controls="marketCatalog" aria-expanded="false" onclick="showMarketPanel('catalog')">Catálogo de tienda</button>
- <button type="button" disabled>Vender · Próximamente</button><button id="marketPanorama" type="button" onclick="showMarketPanorama()">Ver establecimiento</button></nav>
- <img id="marketInteriorImage" src="../b15-013-caza-real/mercado-varkhul-interior.webp" alt="Interior del Mercado de Varkhul con la comerciante alquimista y el puerto"></div>
- <section id="marketCatalog" class="market-panel" aria-labelledby="marketCatalogTitle" hidden>
+ <button type="button" disabled>Vender · Próximamente</button><button id="marketPanorama" type="button" onclick="showMarketPanorama()">Ocultar interfaz</button></nav>
+ <img id="marketInteriorImage" class="establishment-art" src="../b15-013-caza-real/mercado-varkhul-interior.webp" alt="Interior del Mercado de Varkhul con la comerciante alquimista y el puerto"><div class="establishment-commerce">
+ <section id="marketCatalog" class="establishment-panel market-panel" aria-labelledby="marketCatalogTitle" hidden>
  <div class="market-panel-head"><h3 id="marketCatalogTitle">Catálogo de tienda</h3></div>
  <p>Saldo: <strong id="marketCatalogBalance"></strong></p>
- <div class="market-row"><span class="potion-art medium" aria-hidden="true"></span><div class="market-item"><strong>Poción mediana</strong><small>2 platas (20 cobres)</small></div><button id="marketBuyMedium" type="button" onclick="buyCityPotion('medium')">Comprar</button></div>
- <div class="market-row"><span class="potion-art large" aria-hidden="true"></span><div class="market-item"><strong>Poción grande</strong><small>3 platas y 5 cobres (35 cobres)</small></div><button id="marketBuyLarge" type="button" onclick="buyCityPotion('large')">Comprar</button></div></section>
- <section id="cityMarketInventoryPanel" class="market-panel" aria-labelledby="marketInventoryTitle" hidden>
+ <div class="market-row"><span class="potion-art medium" aria-hidden="true"></span><div class="market-item"><strong>Poción mediana</strong><small>2 platas (20 cobres) · Recupera hasta 70 PV</small></div><button id="marketBuyMedium" type="button" onclick="buyCityPotion('medium')">Comprar</button></div>
+ <div class="market-row"><span class="potion-art large" aria-hidden="true"></span><div class="market-item"><strong>Poción grande</strong><small>3 platas y 5 cobres (35 cobres) · Recupera hasta 100 PV</small></div><button id="marketBuyLarge" type="button" onclick="buyCityPotion('large')">Comprar</button></div></section>
+ <section id="cityMarketInventoryPanel" class="establishment-panel market-panel" aria-labelledby="marketInventoryTitle" hidden>
  <div class="market-panel-head"><h3 id="marketInventoryTitle">Inventario: tus objetos</h3></div>
  <p>Saldo: <strong id="marketInventoryBalance"></strong></p>
  <div class="market-row"><span class="potion-art medium" aria-hidden="true"></span><div class="market-item"><strong>Poción mediana</strong></div><strong id="marketStockMedium"></strong></div>
- <div class="market-row"><span class="potion-art large" aria-hidden="true"></span><div class="market-item"><strong>Poción grande</strong></div><strong id="marketStockLarge"></strong></div></section><p id="cityShopMessage" role="status"></p>`;
+ <div class="market-row"><span class="potion-art large" aria-hidden="true"></span><div class="market-item"><strong>Poción grande</strong></div><strong id="marketStockLarge"></strong></div></section><p id="cityShopMessage" role="status"></p></div></div>`;
  }
  const stock=p.potionStock||{medium:0,large:0};const balance=copperBalance(p.coins);
  const label=formatKingdomCoins(balance)+' ('+balance+' cobres equivalentes)';
