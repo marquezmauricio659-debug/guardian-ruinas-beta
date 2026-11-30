@@ -156,6 +156,17 @@ const openPractice = async () => {
     assert(await page.locator('#marketCatalog').isVisible());
     assert(!(await page.locator('#cityMarketInventoryPanel').isVisible()));
     assert(!(await page.locator('.city-scene').isVisible()));
+    const artRect=()=>image.evaluate(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};});
+    const originalArt=await artRect();
+    const assertOverlay=async selector=>{
+      const panel=page.locator(selector);
+      const r=await panel.boundingBox();
+      assert(r&&r.x>=originalArt.x-1&&r.y>=originalArt.y-1&&r.x+r.width<=originalArt.x+originalArt.width+1&&r.y+r.height<=originalArt.y+originalArt.height+1,'Panel fuera de la escena');
+      assert.deepEqual(await artRect(),originalArt,'El panel no debe cambiar la geometría de la imagen');
+    };
+    assert(originalArt.width>=await page.evaluate(()=>document.documentElement.clientWidth)-2,'La escena no ocupa el ancho disponible');
+    assert(originalArt.height>=await page.evaluate(()=>innerHeight)-2,'La escena no ocupa el alto disponible');
+    await assertOverlay('#marketCatalog');
     await page.screenshot({path:path.join(dir,'mercado-interior.png'),fullPage:true});
     await page.locator('#marketCatalogToggle').click();
     assert(await page.locator('#marketCatalog').isVisible());
@@ -169,6 +180,7 @@ const openPractice = async () => {
     assert(await page.locator('#cityMarketInventoryPanel').isVisible());
     assert.match(await page.locator('#cityMarketInventoryPanel').innerText(),/Inventario:/);
     assert.match(await page.locator('#cityMarketInventoryPanel').innerText(),/Saldo:/);
+    await assertOverlay('#cityMarketInventoryPanel');
     await page.screenshot({path:path.join(dir,'mercado-inventario.png'),fullPage:true});
     await page.locator('#marketPanorama').click();
     assert(!(await page.locator('#cityMarketInventoryPanel').isVisible()));
@@ -176,6 +188,9 @@ const openPractice = async () => {
     assert(!(await page.locator('#marketNavigation').isVisible()));
     assert(await page.locator('#marketInteriorImage').isVisible());
     assert(await page.locator('#marketRestore').isVisible());
+    assert.deepEqual(await artRect(),originalArt,'Ocultar interfaz no debe cambiar la imagen');
+    assert(!(await page.locator('#cityBuildingTitle').isVisible()));
+    assert(!(await page.locator('#cityBuilding > button').isVisible()));
     await page.screenshot({path:path.join(dir,'mercado-panorama.png'),fullPage:true});
     await page.locator('#marketRestore').click();
     assert(await page.locator('#cityMarketInventoryPanel').isVisible());
