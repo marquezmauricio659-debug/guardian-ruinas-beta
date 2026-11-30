@@ -267,6 +267,33 @@ const openPractice = async () => {
     await page.locator('#huntLootDialog button').click();
     assert(await page.locator('#levelMap').isVisible());
   });
+  await check('Retirada tras victoria: clic real, botín y guardado intacto', async () => {
+    await openPractice();
+    const before=await page.evaluate(()=>localStorage.getItem(slotKey(4)));
+    try {
+      assert(await page.evaluate(()=>window.__startHuntCombatTest()));
+      // Preparar el último golpe sin alterar el resultado de la victoria.
+      await page.evaluate(()=>{
+        s.enemies.slice(1).forEach(e=>{e.hp=0;awardKill(e);});
+        s.enemies[0].hp=1;s.target=0;s.over=false;s.won=false;render();
+      });
+      await page.locator('#attack').click();
+      await page.waitForFunction(()=>!busy&&s.won&&s.over);
+      assert(await page.locator('#modal').isVisible());
+      await page.locator('#close').click();
+      assert(await page.locator('#huntRetreat').isEnabled());
+      await page.locator('#huntRetreat').click();
+      await page.locator('#huntLootDialog').waitFor({state:'visible',timeout:3000});
+      assert.match(await page.locator('#huntLootTitle').innerText(),/Retirada/);
+      assert.equal(await page.locator('.hunt-loot-card').count(),3);
+      await page.screenshot({path:path.join(dir,'botin-retirada-victoria.png'),fullPage:true});
+      await page.locator('#huntLootDialog button').click();
+      assert(await page.locator('#levelMap').isVisible());
+      assert.equal(await page.evaluate(()=>localStorage.getItem(slotKey(4))),before);
+    } finally {
+      await page.evaluate(()=>{for(const id of ['modal','huntLootDialog']){const d=document.getElementById(id);if(d?.open)d.close();}openPracticeMap();});
+    }
+  });
   await check('Botín permanece entre encuentros y victoria muestra resumen', async () => {
     await openPractice();
     assert(await page.evaluate(() => window.__startHuntCombatTest()));
